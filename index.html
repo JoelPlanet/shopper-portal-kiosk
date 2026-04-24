@@ -2,64 +2,205 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Shopper Portal QR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopper Portal – QR Kiosk</title>
+
   <style>
+    :root {
+      --primary-text: #000;
+      --secondary-text: #444;
+      --background: #fff;
+    }
+
     body {
       margin: 0;
-      background: #000;
-      color: #fff;
-      font-family: Arial, sans-serif;
+      background: var(--background);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--primary-text);
+    }
+
+    .container {
+      height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      height: 100vh;
+      padding: 48px 24px;
+      box-sizing: border-box;
     }
 
-    .cta {
-      font-size: 3rem;
-      text-align: center;
+    /* Logo */
+    .logo {
+      height: 48px;
       margin-bottom: 40px;
-      max-width: 80%;
     }
 
-    img {
-      width: 420px;
-      height: 420px;
+    /* Headline area */
+    .headline {
+      text-align: center;
+      max-width: 720px;
+      min-height: 120px;
+      position: relative;
+    }
+
+    .headline-text {
+      font-size: 42px;
+      font-weight: 600;
+      line-height: 1.2;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      position: absolute;
+      width: 100%;
+      left: 0;
+      top: 0;
+    }
+
+    .headline-text.active {
+      opacity: 1;
+      position: relative;
+    }
+
+    .subline {
+      margin-top: 20px;
+      font-size: 20px;
+      color: var(--secondary-text);
+      min-height: 28px;
+      position: relative;
+    }
+
+    .subline-text {
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      position: absolute;
+      width: 100%;
+      left: 0;
+      top: 0;
+    }
+
+    .subline-text.active {
+      opacity: 1;
+      position: relative;
+    }
+
+    /* Visual section */
+    .visual {
+      margin-top: 40px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+
+.phone-and-qr {
+  width: 100%;
+  max-width: 520px;
+}
+
+
+    /* Extra-safe for very large screens */
+    @media (min-height: 1200px) {
+      .headline-text {
+        font-size: 48px;
+      }
+
+      .qr {
+        width: 180px;
+      }
     }
   </style>
 </head>
+
 <body>
+  <div class="container">
 
-  <div id="cta" class="cta"></div>
+    <!-- Planet logo -->
+    <img src="images/planet-logo.png" class="logo" alt="Planet" />
 
+    <!-- Headline carousel -->
+    <div class="headline" id="headline"></div>
+
+    <!-- Subline carousel -->
+    <div class="subline" id="subline"></div>
+
+    <!-- Phone + QR -->
+
+<div class="visual">
   <img
-    src="https://api.qrserver.com/v1/create-qr-code/?size=600x600&data=https://europe-taxfree.planetpayment.com/ShopperPortalEU/?LT=6"
-    alt="Scan QR code"
+    src="images/phone-and-qr.png"
+    alt="Shopper Portal with QR code"
+    class="phone-and-qr"
   />
+</div>
+
+
+  </div>
 
   <script>
-    const messages = [
-      "Scan to get your Tax Free refund",
-      "Scannez pour obtenir votre remboursement Tax Free",
-      "Escanee para recibir su reembolso Tax Free",
-      "Scansiona per ottenere il rimborso Tax Free",
-      "扫码获取您的退税退款",
-      "スキャンして免税払い戻しを取得"
+    /*
+      ==========================================================
+      🔁 TRANSLATIONS
+      Update the text below with your native speaker translations.
+      Order:
+      English → Portuguese → Spanish → Chinese → Arabic → French
+      ==========================================================
+    */
+
+    const slides = [
+      {
+        headline: "Scan the QR code to request and track your refund",
+        subline: "or visit shopperportal.weareplanet.com"
+      },
+      {
+        headline: "Escaneie o código QR para pedir e acompanhar seu reembolso",
+        subline: "ou visite shopperportal.weareplanet.com"
+      },
+      {
+        headline: "Escanee el código QR para solicitar y hacer seguimiento de su reembolso",
+        subline: "o visite shopperportal.weareplanet.com"
+      },
+      {
+        headline: "扫描二维码申请并跟踪您的退款",
+        subline: "或浏览 shopperportal.weareplanet.com"
+      },
+      {
+        headline: "امسح رمز الاستجابة السريعة لطلب استرداد المبلغ وتتبع حالته",
+        subline: "أو قم بزيارة shopperportal.weareplanet.com"
+      },
+      {
+        headline: "Scannez le QR code pour demander et suivre votre remboursement",
+        subline: "ou rendez-vous sur shopperportal.weareplanet.com"
+      }
     ];
 
-    let index = 0;
-    const cta = document.getElementById("cta");
+    const HEADLINE_DURATION = 7000; // 7 seconds
 
-    function rotateText() {
-      cta.textContent = messages[index];
-      index = (index + 1) % messages.length;
+    const headlineEl = document.getElementById("headline");
+    const sublineEl = document.getElementById("subline");
+
+    let index = 0;
+
+    function createSlide(text, className) {
+      const div = document.createElement("div");
+      div.className = className;
+      div.textContent = text;
+      return div;
     }
 
-    rotateText();
-    setInterval(rotateText, 6000);
-  </script>
+    function renderSlide() {
+      headlineEl.innerHTML = "";
+      sublineEl.innerHTML = "";
 
+      const h = createSlide(slides[index].headline, "headline-text active");
+      const s = createSlide(slides[index].subline, "subline-text active");
+
+      headlineEl.appendChild(h);
+      sublineEl.appendChild(s);
+
+      index = (index + 1) % slides.length;
+    }
+
+    renderSlide();
+    setInterval(renderSlide, HEADLINE_DURATION);
+  </script>
 </body>
 </html>
 ``
